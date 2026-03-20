@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 March Madness Bracket Picks</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f1419; }
+    #root { min-height: 100vh; }
+  </style>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const regions = {
+      east: {
+        name: "EAST",
+        color: "#1a3a5c",
+        accent: "#3b82f6",
+        round1: [
+          { seed1: 1, team1: "Duke (32-2)", seed2: 16, team2: "Siena (23-11)", pick: "Duke", note: "Cameron Boozer is unstoppable. Missing Foster & Ngongba hurts but not vs 16 seed.", confidence: "Lock" },
+          { seed1: 8, team1: "Ohio State (21-12)", seed2: 9, team2: "TCU (22-11)", pick: "TCU", note: "TCU beat Florida this year. David Punch is hot. True coin flip — lean TCU.", confidence: "Toss-up" },
+          { seed1: 5, team1: "St. John's (28-6)", seed2: 12, team2: "N. Iowa (23-12)", pick: "St. John's", note: "Rick Pitino rarely loses Rd 1. Zuby Ejiofor is Big East POY. Underseeded.", confidence: "High" },
+          { seed1: 4, team1: "Kansas (23-10)", seed2: 13, team2: "Cal Baptist (25-8)", pick: "Kansas", note: "KU was awful in Big 12 tourney (47 pts). Flory Bidunga protects the rim.", confidence: "High" },
+          { seed1: 6, team1: "Louisville (23-10)", seed2: 11, team2: "South Florida (25-8)", pick: "South Florida", note: "\u26a0\ufe0f UPSET: Louisville star Mikel Brown Jr. OUT (back). USF won 11 straight.", confidence: "Upset Pick", upset: true },
+          { seed1: 3, team1: "Michigan St (25-7)", seed2: 14, team2: "N. Dakota St (27-7)", pick: "Michigan St", note: "It's March = It's Izzo time. Jeremy Fears Jr. scored 20+ in last 4 games.", confidence: "Lock" },
+          { seed1: 7, team1: "UCLA (23-11)", seed2: 10, team2: "UCF (21-11)", pick: "UCLA", note: "Bilodeau & Dent back healthy. Experienced, low turnover team. Dangerous.", confidence: "Medium" },
+          { seed1: 2, team1: "UConn (29-5)", seed2: 15, team2: "Furman (22-12)", pick: "UConn", note: "Huskies overseeded at 2 per some experts, but still a 2nd weekend team.", confidence: "High" },
+        ],
+        round2: [
+          { team1: "Duke", team2: "TCU", pick: "Duke", note: "TCU a tough out, but Boozer & co. advance even shorthanded." },
+          { team1: "St. John's", team2: "Kansas", pick: "St. John's", note: "KU inconsistent all year (4-5 slump). St. John's too physical." },
+          { team1: "Michigan St", team2: "South Florida", pick: "Michigan St", note: "Izzo in March > Cinderella. Fears Jr. controls the tempo." },
+          { team1: "UConn", team2: "UCLA", pick: "UConn", note: "UCLA's a sleeper but UConn has more firepower to advance." },
+        ],
+        sweet16: [
+          { team1: "Duke", team2: "St. John's", pick: "Duke", note: "Duke's size & talent too much. Boozer dominates." },
+          { team1: "Michigan St", team2: "UConn", pick: "Michigan St", note: "Izzo's tournament magic continues. MSU defense locks down." },
+        ],
+        elite8: { team1: "Duke", team2: "Michigan St", pick: "Michigan St", note: "\u26a0\ufe0f Duke's injuries catch up. MSU's defense and Fears Jr. pull the upset." },
+        finalFour: "Michigan St"
+      },
+      south: {
+        name: "SOUTH",
+        color: "#5c1a1a",
+        accent: "#ef4444",
+        round1: [
+          { seed1: 1, team1: "Florida (26-7)", seed2: 16, team2: "Lehigh/PV (18-16)", pick: "Florida", note: "Defending champs. Guards streaky but too much talent for a 16.", confidence: "Lock" },
+          { seed1: 8, team1: "Clemson (24-10)", seed2: 9, team2: "Iowa (21-12)", pick: "Iowa", note: "Iowa's balanced scoring gives them the edge in a tight one.", confidence: "Toss-up" },
+          { seed1: 5, team1: "Vanderbilt (26-8)", seed2: 12, team2: "McNeese St (28-5)", pick: "Vanderbilt", note: "Vandy improved massively under Byington. Should handle McNeese.", confidence: "High" },
+          { seed1: 4, team1: "Nebraska (26-6)", seed2: 13, team2: "Troy (22-11)", pick: "Nebraska", note: "Nebraska's best season in years. Too much depth for Troy.", confidence: "High" },
+          { seed1: 6, team1: "North Carolina (24-8)", seed2: 11, team2: "VCU (27-7)", pick: "VCU", note: "\u26a0\ufe0f UPSET: UNC star Caleb Wilson OUT (broken thumb). VCU won 16 of 17. 39% upset chance per ESPN.", confidence: "Upset Pick", upset: true },
+          { seed1: 3, team1: "Illinois (24-8)", seed2: 14, team2: "Penn (18-11)", pick: "Illinois", note: "TJ Power scored 44 in Ivy final, but Illinois too deep. Underwood's squad is tough.", confidence: "High" },
+          { seed1: 7, team1: "St. Mary's (27-5)", seed2: 10, team2: "Texas A&M (21-11)", pick: "Texas A&M", note: "\u26a0\ufe0f UPSET: A&M's tempo (9th in PPG) will make St. Mary's uncomfortable. SportsLine model likes this.", confidence: "Upset Pick", upset: true },
+          { seed1: 2, team1: "Houston (28-6)", seed2: 15, team2: "Idaho (21-14)", pick: "Houston", note: "Houston nearly won it all last year. Flemings + Sharp + Uzan = elite.", confidence: "Lock" },
+        ],
+        round2: [
+          { team1: "Florida", team2: "Iowa", pick: "Florida", note: "Florida's defense steps up at home against Iowa." },
+          { team1: "Vanderbilt", team2: "Nebraska", pick: "Vanderbilt", note: "Vandy's style disrupted multiple top teams this season." },
+          { team1: "Illinois", team2: "VCU", pick: "Illinois", note: "Brad Underwood's squad is too surly and physical for VCU." },
+          { team1: "Houston", team2: "Texas A&M", pick: "Houston", note: "Houston has home-court advantage in Houston venue. Huge edge." },
+        ],
+        sweet16: [
+          { team1: "Florida", team2: "Vanderbilt", pick: "Florida", note: "Florida avenges earlier struggles, experience wins out." },
+          { team1: "Illinois", team2: "Houston", pick: "Houston", note: "Houston's defense suffocates Illinois. Playing near home." },
+        ],
+        elite8: { team1: "Florida", team2: "Houston", pick: "Houston", note: "Houston avenges last year's championship loss. South region played IN Houston = huge." },
+        finalFour: "Houston"
+      },
+      west: {
+        name: "WEST",
+        color: "#1a4a3a",
+        accent: "#10b981",
+        round1: [
+          { seed1: 1, team1: "Arizona (32-2)", seed2: 16, team2: "LIU (24-10)", pick: "Arizona", note: "Best team in the country. Elite size + defense. Haven't lost since Feb 14.", confidence: "Lock" },
+          { seed1: 8, team1: "Villanova (24-8)", seed2: 9, team2: "Utah State (28-6)", pick: "Utah State", note: "Utah State's physicality and pace disrupts Villanova's rhythm.", confidence: "Toss-up" },
+          { seed1: 5, team1: "Wisconsin (24-10)", seed2: 12, team2: "High Point (30-4)", pick: "Wisconsin", note: "High Point has 24% upset chance (best 12-seed). But Wisconsin too solid. Watch this one.", confidence: "Medium" },
+          { seed1: 4, team1: "Arkansas (26-8)", seed2: 13, team2: "Hawaii (24-8)", pick: "Arkansas", note: "Darius Acuff Jr. is a star. Won SEC tourney. Missing Knox hurts but still advance.", confidence: "High" },
+          { seed1: 6, team1: "BYU (23-11)", seed2: 11, team2: "NC St/Texas (20-13)", pick: "Texas", note: "\u26a0\ufe0f UPSET: Texas won First Four. BYU inconsistent despite Dybantsa. Bilas picks Texas.", confidence: "Upset Pick", upset: true },
+          { seed1: 3, team1: "Gonzaga (30-3)", seed2: 14, team2: "Kennesaw St (21-13)", pick: "Gonzaga", note: "Mark Few lives in the Sweet 16. Gonzaga's too experienced.", confidence: "Lock" },
+          { seed1: 7, team1: "Miami FL (25-8)", seed2: 10, team2: "Missouri (20-12)", pick: "Missouri", note: "\u26a0\ufe0f UPSET: Bilas calls this a coin flip. Mark Mitchell's 18.3 PPG leads Mizzou.", confidence: "Upset Pick", upset: true },
+          { seed1: 2, team1: "Purdue (27-8)", seed2: 15, team2: "Queens (21-13)", pick: "Purdue", note: "Queens' first-ever NCAA tournament. Purdue cruises.", confidence: "Lock" },
+        ],
+        round2: [
+          { team1: "Arizona", team2: "Utah State", pick: "Arizona", note: "Arizona too big and talented. Won Big 12 tourney." },
+          { team1: "Arkansas", team2: "Wisconsin", pick: "Arkansas", note: "Acuff Jr. carries the Hogs. Wisconsin's shooting keeps it close." },
+          { team1: "Gonzaga", team2: "Texas", pick: "Gonzaga", note: "Gonzaga's experience prevails, even vs Texas's momentum." },
+          { team1: "Purdue", team2: "Missouri", pick: "Purdue", note: "Purdue's size advantage is too much for Missouri inside." },
+        ],
+        sweet16: [
+          { team1: "Arizona", team2: "Arkansas", pick: "Arizona", note: "Arizona's defense smothers Arkansas. Too complete a team." },
+          { team1: "Gonzaga", team2: "Purdue", pick: "Purdue", note: "Purdue's physicality edges out Gonzaga in a slugfest." },
+        ],
+        elite8: { team1: "Arizona", team2: "Purdue", pick: "Arizona", note: "Arizona's size, defense, and Jaden Bradley are too much. First Final Four since 2001." },
+        finalFour: "Arizona"
+      },
+      midwest: {
+        name: "MIDWEST",
+        color: "#4a3a1a",
+        accent: "#f59e0b",
+        round1: [
+          { seed1: 1, team1: "Michigan (31-3)", seed2: 16, team2: "Howard/UMBC", pick: "Michigan", note: "L.J. Cason out for season but Michigan still loaded. Howard won First Four.", confidence: "Lock" },
+          { seed1: 8, team1: "Georgia (22-10)", seed2: 9, team2: "Saint Louis (28-5)", pick: "Georgia", note: "Tight game but Georgia's SEC experience gives them edge.", confidence: "Toss-up" },
+          { seed1: 5, team1: "Texas Tech (22-10)", seed2: 12, team2: "Akron (29-5)", pick: "Texas Tech", note: "\u26a0\ufe0f JT Toppin OUT (ACL). Anderson & Watts also banged up. Tech still has enough but vulnerable.", confidence: "Medium" },
+          { seed1: 4, team1: "Alabama (23-9)", seed2: 13, team2: "Hofstra (24-10)", pick: "Alabama", note: "\u26a0\ufe0f Holloway SUSPENDED (drug arrest). Huge blow \u2014 2nd leading scorer. Hofstra dangerous but Bama's depth holds.", confidence: "Medium" },
+          { seed1: 6, team1: "Tennessee (22-11)", seed2: 11, team2: "SMU/Miami OH", pick: "Tennessee", note: "Best offensive rebounding team in the nation. SMU's Edwards returning from injury.", confidence: "High" },
+          { seed1: 3, team1: "Virginia (29-5)", seed2: 14, team2: "Wright State (23-11)", pick: "Virginia", note: "Virginia's pack-line defense dominates lower seeds.", confidence: "High" },
+          { seed1: 7, team1: "Kentucky (21-13)", seed2: 10, team2: "Santa Clara (26-8)", pick: "Kentucky", note: "Quaintance barely playing. Kentucky's talent still edges it.", confidence: "Medium" },
+          { seed1: 2, team1: "Iowa State (27-7)", seed2: 15, team2: "Tenn State (23-9)", pick: "Iowa State", note: "Iowa State allows under 65 PPG. Elite defense rolls.", confidence: "Lock" },
+        ],
+        round2: [
+          { team1: "Michigan", team2: "Georgia", pick: "Michigan", note: "Michigan's firepower overwhelms Georgia." },
+          { team1: "Alabama", team2: "Texas Tech", pick: "Alabama", note: "Both banged up. Philon Jr. carries Bama without Holloway." },
+          { team1: "Tennessee", team2: "Virginia", pick: "Virginia", note: "Virginia's elite defense contains Tennessee's rebounding." },
+          { team1: "Iowa State", team2: "Kentucky", pick: "Iowa State", note: "Iowa State's defense forces Kentucky into bad shots." },
+        ],
+        sweet16: [
+          { team1: "Michigan", team2: "Alabama", pick: "Michigan", note: "Michigan's complete roster overwhelms shorthanded Bama." },
+          { team1: "Iowa State", team2: "Virginia", pick: "Iowa State", note: "Iowa State's defensive identity matches up well." },
+        ],
+        elite8: { team1: "Michigan", team2: "Iowa State", pick: "Iowa State", note: "The Cyclones' suffocating defense slows Michigan enough. Iowa State to Final Four." },
+        finalFour: "Iowa State"
+      }
+    };
+
+    const injuryData = [
+      { team: "Duke (1)", player: "Caleb Foster", injury: "Fractured foot (surgery)", status: "OUT \u2014 could return only if Duke makes Final Four", impact: "Critical" },
+      { team: "Duke (1)", player: "Patrick Ngongba II", injury: "Foot soreness", status: "OUT for Rd 1, may return later rounds", impact: "High" },
+      { team: "Michigan (1)", player: "L.J. Cason", injury: "Season-ending", status: "OUT for tournament", impact: "High" },
+      { team: "Louisville (6)", player: "Mikel Brown Jr.", injury: "Back injury", status: "OUT first 2 rounds minimum", impact: "Critical" },
+      { team: "North Carolina (6)", player: "Caleb Wilson", injury: "Broken thumb", status: "OUT for season", impact: "Critical" },
+      { team: "Texas Tech (5)", player: "JT Toppin", injury: "Torn ACL", status: "OUT for season", impact: "Critical" },
+      { team: "Alabama (4)", player: "Aden Holloway", injury: "Suspended (drug arrest)", status: "OUT \u2014 removed from campus", impact: "Critical" },
+      { team: "Kentucky (7)", player: "Jayden Quaintance", injury: "Knee swelling (prior ACL)", status: "Limited minutes at best", impact: "Medium" },
+      { team: "Arkansas (4)", player: "Karter Knox", injury: "Torn meniscus", status: "OUT \u2014 no timetable", impact: "High" },
+      { team: "UCLA (7)", player: "Tyler Bilodeau", injury: "Knee", status: "EXPECTED to play", impact: "Low" },
+    ];
+
+    const confidenceColors = {
+      "Lock": "#16a34a",
+      "High": "#22c55e",
+      "Medium": "#f59e0b",
+      "Toss-up": "#f97316",
+      "Upset Pick": "#ef4444",
+    };
+
+    function BracketPicks() {
+      const [activeRegion, setActiveRegion] = useState("east");
+      const [activeTab, setActiveTab] = useState("picks");
+      const region = regions[activeRegion];
+
+      return (
+        <div style={{
+          fontFamily: "'Segoe UI', 'Helvetica Neue', sans-serif",
+          background: "#0f1419",
+          color: "#e7e9ea",
+          minHeight: "100vh",
+          padding: "0",
+        }}>
+          {/* Header */}
+          <div style={{
+            background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+            padding: "28px 24px 20px",
+            borderBottom: "3px solid #f59e0b",
+            textAlign: "center",
+          }}>
+            <div style={{ fontSize: "11px", letterSpacing: "4px", color: "#f59e0b", marginBottom: "6px", fontWeight: 700 }}>
+              2026 NCAA TOURNAMENT
+            </div>
+            <h1 style={{
+              fontSize: "28px",
+              fontWeight: 900,
+              margin: 0,
+              background: "linear-gradient(90deg, #fff, #f59e0b)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              letterSpacing: "-0.5px"
+            }}>
+              MARCH MADNESS BRACKET PICKS
+            </h1>
+            <div style={{ fontSize: "12px", color: "#9ca3af", marginTop: "6px" }}>
+              Research-backed picks based on expert analysis, injury reports &amp; statistical models
+            </div>
+          </div>
+
+          {/* Final Four Banner */}
+          <div style={{
+            background: "linear-gradient(90deg, #1a3a5c, #5c1a1a, #1a4a3a, #4a3a1a)",
+            padding: "14px 16px",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "6px",
+            flexWrap: "wrap",
+          }}>
+            <span style={{ fontSize: "10px", color: "#d1d5db", letterSpacing: "2px", fontWeight: 700, marginRight: "8px" }}>FINAL FOUR \u2192</span>
+            {["Michigan St (3)", "Houston (2)", "Arizona (1)", "Iowa State (2)"].map((t, i) => (
+              <span key={i} style={{
+                background: "rgba(255,255,255,0.12)",
+                padding: "5px 12px",
+                borderRadius: "4px",
+                fontSize: "12px",
+                fontWeight: 700,
+                border: "1px solid " + [regions.east.accent, regions.south.accent, regions.west.accent, regions.midwest.accent][i],
+                color: [regions.east.accent, regions.south.accent, regions.west.accent, regions.midwest.accent][i],
+              }}>{t}</span>
+            ))}
+          </div>
+
+          {/* Championship Banner */}
+          <div style={{
+            background: "#1a1a1a",
+            padding: "12px",
+            textAlign: "center",
+            borderBottom: "1px solid #333",
+          }}>
+            <div style={{ fontSize: "10px", letterSpacing: "3px", color: "#9ca3af", marginBottom: "4px" }}>NATIONAL CHAMPION</div>
+            <div style={{
+              fontSize: "22px",
+              fontWeight: 900,
+              color: "#10b981",
+            }}>\ud83c\udfc6 ARIZONA WILDCATS</div>
+            <div style={{ fontSize: "11px", color: "#6b7280", marginTop: "2px" }}>
+              Arizona over Iowa State \u2022 Best size + defense in the field \u2022 No weaknesses \u2022 Healthy
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div style={{ display: "flex", borderBottom: "1px solid #333" }}>
+            {[{ id: "picks", label: "Region Picks" }, { id: "injuries", label: "\u26a0\ufe0f Injury Watch" }, { id: "upsets", label: "\ud83d\udd25 Upset Alerts" }].map(tab => (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
+                flex: 1,
+                padding: "12px 8px",
+                background: activeTab === tab.id ? "#1f2937" : "transparent",
+                color: activeTab === tab.id ? "#f59e0b" : "#9ca3af",
+                border: "none",
+                borderBottom: activeTab === tab.id ? "2px solid #f59e0b" : "2px solid transparent",
+                fontSize: "12px",
+                fontWeight: 700,
+                cursor: "pointer",
+                letterSpacing: "0.5px",
+              }}>{tab.label}</button>
+            ))}
+          </div>
+
+          {activeTab === "picks" && (
+            <React.Fragment>
+              {/* Region Tabs */}
+              <div style={{ display: "flex", gap: 0 }}>
+                {Object.entries(regions).map(([key, r]) => (
+                  <button key={key} onClick={() => setActiveRegion(key)} style={{
+                    flex: 1,
+                    padding: "10px 4px",
+                    background: activeRegion === key ? r.color : "#111827",
+                    color: activeRegion === key ? "#fff" : "#6b7280",
+                    border: "none",
+                    borderBottom: activeRegion === key ? "3px solid " + r.accent : "3px solid #1f2937",
+                    fontSize: "11px",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                    letterSpacing: "1px",
+                  }}>{r.name}</button>
+                ))}
+              </div>
+
+              {/* Round 1 */}
+              <div style={{ padding: "16px" }}>
+                <div style={{ fontSize: "10px", letterSpacing: "2px", color: region.accent, fontWeight: 700, marginBottom: "10px" }}>
+                  ROUND OF 64
+                </div>
+                {region.round1.map((game, i) => (
+                  <div key={i} style={{
+                    background: game.upset ? "rgba(239,68,68,0.08)" : "#1a1f2e",
+                    borderRadius: "8px",
+                    padding: "12px",
+                    marginBottom: "8px",
+                    borderLeft: "3px solid " + (confidenceColors[game.confidence] || "#666"),
+                  }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                      <div style={{ fontSize: "13px" }}>
+                        <span style={{ color: "#6b7280", fontSize: "11px" }}>({game.seed1}) </span>
+                        <span style={{ fontWeight: game.pick === game.team1.split(" (")[0] || game.pick === game.team1 ? 800 : 400, color: game.pick === game.team1.split(" (")[0] || game.pick === game.team1 ? "#fff" : "#6b7280" }}>
+                          {game.team1}
+                        </span>
+                        <span style={{ color: "#4b5563", margin: "0 6px" }}>vs</span>
+                        <span style={{ color: "#6b7280", fontSize: "11px" }}>({game.seed2}) </span>
+                        <span style={{ fontWeight: (game.pick === game.team2.split(" (")[0] || game.pick === game.team2) ? 800 : 400, color: (game.pick === game.team2.split(" (")[0] || game.pick === game.team2) ? "#fff" : "#6b7280" }}>
+                          {game.team2}
+                        </span>
+                      </div>
+                      <span style={{
+                        fontSize: "9px",
+                        padding: "2px 8px",
+                        borderRadius: "10px",
+                        background: confidenceColors[game.confidence] + "22",
+                        color: confidenceColors[game.confidence],
+                        fontWeight: 700,
+                        letterSpacing: "0.5px",
+                        whiteSpace: "nowrap",
+                      }}>{game.confidence}</span>
+                    </div>
+                    <div style={{ fontSize: "13px", fontWeight: 700, color: region.accent, marginBottom: "4px" }}>
+                      \u2192 {game.pick} {game.upset ? "\ud83d\udd25" : ""}
+                    </div>
+                    <div style={{ fontSize: "11px", color: "#9ca3af", lineHeight: 1.4 }}>{game.note}</div>
+                  </div>
+                ))}
+
+                {/* Round 2 */}
+                <div style={{ fontSize: "10px", letterSpacing: "2px", color: region.accent, fontWeight: 700, marginTop: "20px", marginBottom: "10px" }}>
+                  ROUND OF 32
+                </div>
+                {region.round2.map((game, i) => (
+                  <div key={i} style={{
+                    background: "#1a1f2e",
+                    borderRadius: "8px",
+                    padding: "10px 12px",
+                    marginBottom: "6px",
+                    borderLeft: "3px solid " + region.accent + "55",
+                  }}>
+                    <div style={{ fontSize: "12px", color: "#9ca3af" }}>
+                      {game.team1} vs {game.team2}
+                    </div>
+                    <div style={{ fontSize: "13px", fontWeight: 700, color: region.accent }}>\u2192 {game.pick}</div>
+                    <div style={{ fontSize: "11px", color: "#6b7280" }}>{game.note}</div>
+                  </div>
+                ))}
+
+                {/* Sweet 16 */}
+                <div style={{ fontSize: "10px", letterSpacing: "2px", color: region.accent, fontWeight: 700, marginTop: "20px", marginBottom: "10px" }}>
+                  SWEET 16
+                </div>
+                {region.sweet16.map((game, i) => (
+                  <div key={i} style={{
+                    background: "#1a1f2e",
+                    borderRadius: "8px",
+                    padding: "10px 12px",
+                    marginBottom: "6px",
+                    borderLeft: "3px solid " + region.accent + "88",
+                  }}>
+                    <div style={{ fontSize: "12px", color: "#9ca3af" }}>
+                      {game.team1} vs {game.team2}
+                    </div>
+                    <div style={{ fontSize: "13px", fontWeight: 700, color: region.accent }}>\u2192 {game.pick}</div>
+                    <div style={{ fontSize: "11px", color: "#6b7280" }}>{game.note}</div>
+                  </div>
+                ))}
+
+                {/* Elite 8 */}
+                <div style={{ fontSize: "10px", letterSpacing: "2px", color: region.accent, fontWeight: 700, marginTop: "20px", marginBottom: "10px" }}>
+                  ELITE EIGHT \u2014 REGION FINAL
+                </div>
+                <div style={{
+                  background: "linear-gradient(135deg, " + region.color + ", #1a1f2e)",
+                  borderRadius: "8px",
+                  padding: "14px",
+                  border: "1px solid " + region.accent,
+                }}>
+                  <div style={{ fontSize: "12px", color: "#d1d5db" }}>
+                    {region.elite8.team1} vs {region.elite8.team2}
+                  </div>
+                  <div style={{ fontSize: "16px", fontWeight: 900, color: region.accent, marginTop: "4px" }}>
+                    \ud83c\udfc0 {region.elite8.pick} \u2192 FINAL FOUR
+                  </div>
+                  <div style={{ fontSize: "11px", color: "#9ca3af", marginTop: "4px" }}>{region.elite8.note}</div>
+                </div>
+              </div>
+            </React.Fragment>
+          )}
+
+          {activeTab === "injuries" && (
+            <div style={{ padding: "16px" }}>
+              <div style={{ fontSize: "10px", letterSpacing: "2px", color: "#ef4444", fontWeight: 700, marginBottom: "12px" }}>
+                KEY INJURIES &amp; SUSPENSIONS AFFECTING YOUR BRACKET
+              </div>
+              {injuryData.map((inj, i) => (
+                <div key={i} style={{
+                  background: "#1a1f2e",
+                  borderRadius: "8px",
+                  padding: "12px",
+                  marginBottom: "8px",
+                  borderLeft: "3px solid " + (inj.impact === "Critical" ? "#ef4444" : inj.impact === "High" ? "#f59e0b" : "#6b7280"),
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div>
+                      <span style={{ fontSize: "13px", fontWeight: 700, color: "#fff" }}>{inj.player}</span>
+                      <span style={{ fontSize: "11px", color: "#6b7280", marginLeft: "8px" }}>\u2014 {inj.team}</span>
+                    </div>
+                    <span style={{
+                      fontSize: "9px",
+                      padding: "2px 8px",
+                      borderRadius: "10px",
+                      background: inj.impact === "Critical" ? "#ef444422" : inj.impact === "High" ? "#f59e0b22" : "#6b728022",
+                      color: inj.impact === "Critical" ? "#ef4444" : inj.impact === "High" ? "#f59e0b" : "#6b7280",
+                      fontWeight: 700,
+                    }}>{inj.impact}</span>
+                  </div>
+                  <div style={{ fontSize: "11px", color: "#9ca3af", marginTop: "4px" }}>
+                    {inj.injury} \u2014 <span style={{ color: "#ef4444", fontWeight: 600 }}>{inj.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === "upsets" && (
+            <div style={{ padding: "16px" }}>
+              <div style={{ fontSize: "10px", letterSpacing: "2px", color: "#ef4444", fontWeight: 700, marginBottom: "12px" }}>
+                FIRST ROUND UPSETS TO PICK
+              </div>
+              {[
+                { matchup: "(11) South Florida over (6) Louisville", region: "EAST", reason: "Louisville's star Mikel Brown Jr. is OUT with a back injury. South Florida has won 11 straight and is the AAC champion. This is the classic 6-vs-11 upset setup. Multiple experts including Jay Bilas pick this.", pct: "High" },
+                { matchup: "(11) VCU over (6) North Carolina", region: "SOUTH", reason: "UNC lost star freshman Caleb Wilson for the season (broken thumb). Their efficiency dropped sharply in the 8 games without him. VCU has won 16 of 17 and all 8 rotation players can hit 3s. ESPN gives VCU a 39% upset chance \u2014 the highest of any double-digit seed.", pct: "High" },
+                { matchup: "(10) Texas A&M over (7) St. Mary's", region: "SOUTH", reason: "A&M ranks 9th nationally in scoring (87.7 PPG) and will push the tempo against the slower-paced Gaels. SportsLine's model likes this upset. New coach McMillan has the Aggies playing fast.", pct: "Medium" },
+                { matchup: "(11) Texas over (6) BYU", region: "WEST", reason: "Texas won the First Four and BYU has been inconsistent despite having top prospect AJ Dybantsa. Jay Bilas has Texas winning here and advancing to the Sweet 16.", pct: "Medium" },
+                { matchup: "(10) Missouri over (7) Miami FL", region: "WEST", reason: "Bilas calls this a coin flip. Mark Mitchell averages 18.3 PPG for Mizzou. Miami improved dramatically but this feels like a volatility game.", pct: "Medium" },
+                { matchup: "(3) Michigan St over (1) Duke \u2014 Elite 8", region: "EAST", reason: "Not a first-round upset, but the BIGGEST upset pick in the bracket. Duke is missing Foster (fractured foot) and Ngongba (foot soreness, game-time decision each round). Tom Izzo in March with Jeremy Fears Jr. on fire is a nightmare matchup. Multiple experts back this.", pct: "Medium" },
+              ].map((u, i) => (
+                <div key={i} style={{
+                  background: "rgba(239,68,68,0.06)",
+                  borderRadius: "8px",
+                  padding: "14px",
+                  marginBottom: "10px",
+                  borderLeft: "3px solid " + (u.pct === "High" ? "#ef4444" : "#f59e0b"),
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ fontSize: "14px", fontWeight: 800, color: "#fff" }}>{"\ud83d\udd25"} {u.matchup}</div>
+                    <span style={{ fontSize: "9px", color: "#6b7280", fontWeight: 700, letterSpacing: "1px" }}>{u.region}</span>
+                  </div>
+                  <div style={{ fontSize: "11px", color: "#d1d5db", marginTop: "8px", lineHeight: 1.5 }}>{u.reason}</div>
+                  <div style={{ marginTop: "6px", fontSize: "10px", color: u.pct === "High" ? "#ef4444" : "#f59e0b", fontWeight: 700 }}>
+                    Upset confidence: {u.pct}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Footer */}
+          <div style={{
+            padding: "16px",
+            textAlign: "center",
+            color: "#4b5563",
+            fontSize: "10px",
+            borderTop: "1px solid #1f2937",
+            marginTop: "8px",
+          }}>
+            Sources: ESPN (Jay Bilas, 60 analyst survey), CBS Sports, Yahoo Sports, SportsLine models \u2022 March 19, 2026
+            <br />Brackets due Thursday 12:15 PM ET
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<BracketPicks />);
+  </script>
+</body>
+</html>
